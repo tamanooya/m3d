@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<title>3D 模型</title>
+<title>3D 模型</title><link rel="icon" href="data:,">
 <meta property="og:title" content="3D 模型"><meta property="og:description" content="點開就能轉，手機也可以看"><meta property="og:type" content="website">
 <style>html,body{margin:0;height:100%;background:#dfe7ea;color:#17242b;font:15px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}#w{min-height:100%;display:grid;place-items:center;text-align:center;padding:0 24px;box-sizing:border-box}#w b{font-size:18px}#s{margin:4px 0 12px;color:#5b6b73}#b{width:220px;height:6px;margin:0 auto;border-radius:3px;background:#c7d3d7;overflow:hidden}#b i{display:block;height:100%;width:0;background:#0b6a72}</style>
 </head><body><div id="w"><div><b>3D 模型</b><p id="s" role="status">載入中</p><div id="b"><i></i></div></div></div>
@@ -16,18 +16,19 @@ addEventListener('hashchange',function(){location.reload()});
 if(!/^[\w-]{22}$/.test(k)){msg('網址不完整。請跟傳給你的人要完整的連結。');return}
 if(!(window.crypto&&crypto.subtle&&window.fetch)){msg('這個瀏覽器太舊，請改用 Chrome、Edge 或 Safari 開啟。');return}
 function b64(t){t=atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==');var u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}
-var TOTAL=5433669;
-function get(){return fetch('m.bin?v=2ac8e7f31e').then(function(r){
+var TOTAL=5364392;
+function get(){return fetch('m.bin?v=28326b3a2e').then(function(r){
  if(!r.ok)throw new Error('net');
  if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(b){return new Uint8Array(b)});
  var rd=r.body.getReader(),out=new Uint8Array(TOTAL),n=0;
  return (function next(){return rd.read().then(function(x){if(x.done)return out.subarray(0,n);if(n+x.value.length>TOTAL)throw new Error('net');out.set(x.value,n);n+=x.value.length;var p=Math.min(100,Math.round(n/TOTAL*100));bar.firstChild.style.width=p+'%';s.textContent='載入中 '+p+'%';return next()})})()})}
+// 解壓先用瀏覽器內建的，沒有才用 fflate
+function unz(u){if(window.DecompressionStream){try{return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function(b){return new Uint8Array(b)},function(){return fflate.gunzipSync(u)})}catch(e){}}return Promise.resolve(fflate.gunzipSync(u))}
 var step='net';
 get().then(function(d){step='key';s.textContent='開啟中';
  return crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))})})
 .then(function(p){step='open';var v=new DataView(p),o=4,part=[];for(var i=0;i<3;i++){var n=v.getUint32(o,true);o+=4;part.push(new Uint8Array(p,o,n));o+=n}
- var h=new TextDecoder().decode(fflate.gunzipSync(part[0]));window.__B={glb:part[1],veg:part[2]};
- document.open();document.write(h);document.close()})
+ return unz(part[0]).then(function(u){var h=new TextDecoder().decode(u);window.__B={geo:part[1],img:part[2]};document.open();document.write(h);document.close()})})
 .catch(function(e){msg(step==='net'?'網路不穩，模型沒有下載完。請重新整理再試一次。':step==='key'?'這個連結打不開。請確認網址有沒有複製完整。':'模型開啟失敗：'+(e&&e.message||e))});
 })();
 </script></body></html>
